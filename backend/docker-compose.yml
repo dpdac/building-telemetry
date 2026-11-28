@@ -1,0 +1,22 @@
+services:
+  mosquitto:
+    image: eclipse-mosquitto:2
+    container_name: telemetry-mqtt
+    restart: unless-stopped
+    ports:
+      - "1883:1883"
+    volumes:
+      - ./mosquitto.conf:/mosquitto/config/mosquitto.conf
+
+  worker:
+    image: python:3.11-slim
+    container_name: telemetry-worker
+    restart: unless-stopped
+    working_dir: /app
+    depends_on:
+      - mosquitto
+    volumes:
+      - ./worker.py:/app/worker.py
+      - ./data:/app/data
+    command: >
+      sh -c "pip install --no-cache-dir paho-mqtt && python -u /app/worker.py"
